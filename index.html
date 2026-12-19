@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Karten-Wallet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--fg:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #334155;z-index:2}
+header h1{font-size:18px;margin:0;flex:1}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#334155;color:var(--fg);cursor:pointer}
+button.p{background:var(--acc);color:#082f49;font-weight:600}button.d{background:var(--bad);color:#fff}
+input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #475569;background:#0b1220;color:var(--fg);margin:4px 0 12px}
+label{font-size:13px;color:var(--mut)}
+main{padding:16px;max-width:640px;margin:0 auto}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
+.tile img,.tile .ph{width:100%;aspect-ratio:1.586;object-fit:cover;display:block;background:#0b1220}
+.tile .ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:32px}
+.tile .t{padding:8px 10px;font-size:14px}.tile .s{font-size:12px;color:var(--mut)}
+.badge{position:absolute;top:6px;right:6px;font-size:11px;padding:2px 6px;border-radius:6px;background:var(--warn);color:#000}
+.badge.x{background:var(--bad);color:#fff}
+.center{max-width:360px;margin:12vh auto;padding:16px;text-align:center}
+.err{color:var(--bad);min-height:1.2em}
+.shots{display:flex;gap:10px}.shot{flex:1;text-align:center}
+.shot img{width:100%;aspect-ratio:1.586;object-fit:cover;border-radius:10px;background:#0b1220;display:block;margin-bottom:6px}
+.viewimg{width:100%;border-radius:14px;background:#000;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.kv{background:var(--card);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
+.kv b{display:block;font-size:12px;color:var(--mut);font-weight:400}
+#full{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9}
+#full img{max-width:100%;max-height:100%}
+.hint{font-size:13px;color:var(--mut);line-height:1.4}
+</style>
+</head>
+<body>
+
+<!-- Ersteinrichtung / Entsperren -->
+<section id="lock" class="center hidden">
+  <div style="font-size:48px">🔐</div>
+  <h2 id="lockTitle">Karten-Wallet</h2>
+  <p class="hint" id="lockHint"></p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Passwort">
+  <input id="pw2" type="password" class="hidden" placeholder="Passwort wiederholen">
+  <div class="err" id="lockErr"></div>
+  <button class="p" id="lockBtn" style="width:100%">Entsperren</button>
+</section>
+
+<!-- Liste -->
+<section id="list" class="hidden">
+  <header><h1>Meine Karten</h1><button id="menuBtn">⋯</button><button class="p" id="addBtn">+ Karte</button></header>
+  <main>
+    <div id="menu" class="row hidden">
+      <button id="exportBtn">Backup exportieren</button>
+      <label style="display:contents"><button id="importBtn">Backup importieren</button></label>
+      <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+      <button id="lockNow">Sperren</button>
+    </div>
+    <div id="empty" class="hint hidden">Noch keine Karten. Tippe auf „+ Karte“ und fotografiere Vorder- und Rückseite.</div>
+    <div class="grid" id="grid"></div>
+  </main>
+</section>
+
+<!-- Bearbeiten -->
+<section id="edit" class="hidden">
+  <header><button id="editBack">←</button><h1 id="editTitle">Neue Karte</h1><button class="p" id="saveBtn">Speichern</button></header>
+  <main>
+    <div class="shots">
+      <div class="shot"><img id="fImg" alt=""><button id="fBtn" style="width:100%">📷 Vorderseite</button></div>
+      <div class="shot"><img id="bImg" alt=""><button id="bBtn" style="width:100%">📷 Rückseite</button></div>
+    </div>
+    <input id="camF" type="file" accept="image/*" capture="environment" class="hidden">
+    <input id="camB" type="file" accept="image/*" capture="environment" class="hidden">
+    <br>
+    <label>Art</label>
+    <select id="fType">
+      <option>Personalausweis</option><option>Reisepass</option><option>Führerschein</option>
+      <option>Krankenkasse</option><option>Bankkarte</option><option>Versicherung</option>
+      <option>Mitgliedschaft</option><option>Kundenkarte</option><option>Sonstiges</option>
+    </select>
+    <label>Bezeichnung</label><input id="fName" placeholder="z. B. TK Gesundheitskarte">
+    <label>Nummer</label><input id="fNum" inputmode="text" autocomplete="off">
+    <label>Gültig bis</label><input id="fExp" type="date">
+    <label>Notizen</label><textarea id="fNote" rows="3"></textarea>
+    <button class="d hidden" id="delBtn" style="width:100%">Karte löschen</button>
+  </main>
+</section>
+
+<!-- Ansicht -->
+<section id="view" class="hidden">
+  <header><button id="viewBack">←</button><h1 id="vTitle"></h1><button id="vEdit">Bearbeiten</button></header>
+  <main>
+    <img id="vImg" class="viewimg" alt="">
+    <div class="row"><button id="vFlip" class="p" style="flex:1">Rückseite zeigen</button><button id="vFull">Vollbild</button></div>
+    <div id="vInfo"></div>
+  </main>
+</section>
+<div id="full" class="hidden"><img id="fullImg" alt=""></div>
+
+<script>
+"use strict";
+/* ---------- Speicher: IndexedDB ---------- */
+const DB='kartenwallet',ST='kv';
+const idb=new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function dbOp(mode,fn){const db=await idb;return new Promise((res,rej)=>{const tx=db.transaction(ST,mode),s=tx.objectStore(ST);const r=fn(s);tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
+const dbGet=k=>dbOp('readonly',s=>s.get(k));
+const dbSet=(k,v)=>dbOp('readwrite',s=>s.put(v,k));
+const dbDel=k=>dbOp('readwrite',s=>s.delete(k));
+const dbKeys=()=>dbOp('readonly',s=>s.getAllKeys());
+
+/* ---------- Krypto: PBKDF2 -> AES-GCM ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+let KEY=null;
+async function deriveKey(pw,salt){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(bytes,key=KEY){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);return {iv,ct:new Uint8Array(ct)}}
+async function open_(box,key=KEY){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:box.iv},key,box.ct))}
+const sealJSON=o=>seal(enc.encode(JSON.stringify(o)));
+const openJSON=async b=>JSON.parse(dec.decode(await open_(b)));
+
+/* ---------- Bilder: verkleinern + verschlüsseln ---------- */
+async function shrink(file,max=1600){
+  const bmp=await createImageBitmap(file);
+  const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+const urls=[];function toURL(bytes){const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));urls.push(u);return u}
+function freeURLs(){while(urls.length)URL.revokeObjectURL(urls.pop())}
+
+/* ---------- UI-Helfer ---------- */
+const $=id=>document.getElementById(id);
+function show(id){for(const s of['lock','list','edit','view'])$(s).classList.toggle('hidden',s!==id)}
+function daysLeft(d){if(!d)return null;return Math.ceil((new Date(d+'T23:59:59')-new Date())/864e5)}
+const ICON={Personalausweis:'🪪',Reisepass:'🛂',Führerschein:'🚗',Krankenkasse:'🏥',Bankkarte:'💳',Versicherung:'📄',Mitgliedschaft:'🎫',Kundenkarte:'🛍️',Sonstiges:'🗂️'};
+
+/* ---------- Sperre ---------- */
+let setupMode=false;
+async function initLock(){
+  KEY=null;freeURLs();
+  const meta=await dbGet('meta');setupMode=!meta;
+  $('pw').value='';$('pw2').value='';$('lockErr').textContent='';
+  $('pw2').classList.toggle('hidden',!setupMode);
+  $('lockTitle').textContent=setupMode?'Passwort festlegen':'Karten-Wallet';
+  $('lockHint').textContent=setupMode?'Alle Karten werden mit diesem Passwort verschlüsselt und nur auf diesem Gerät gespeichert. Ohne Passwort gibt es keinen Zugriff, auch keine Wiederherstellung.':'';
+  $('lockBtn').textContent=setupMode?'Einrichten':'Entsperren';
+  show('lock');$('pw').focus();
+}
+$('lockBtn').onclick=async()=>{
+  const pw=$('pw').value;$('lockErr').textContent='';
+  try{
+    if(setupMode){
+      if(pw.length<6)throw'Mindestens 6 Zeichen.';
+      if(pw!==$('pw2').value)throw'Passwörter stimmen nicht überein.';
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      KEY=await deriveKey(pw,salt);
+      await dbSet('meta',{salt,check:await seal(enc.encode('ok'))});
+      await dbSet('index',await sealJSON([]));
+    }else{
+      $('lockBtn').textContent='Prüfe …';
+      const meta=await dbGet('meta');const k=await deriveKey(pw,meta.salt);
+      try{await open_(meta.check,k)}catch{throw'Falsches Passwort.'}
+      KEY=k;
+    }
+    renderList();
+  }catch(e){$('lockErr').textContent=typeof e==='string'?e:'Fehler: '+e;$('lockBtn').textContent=setupMode?'Einrichten':'Entsperren'}
+};
+$('pw').onkeydown=$('pw2').onkeydown=e=>{if(e.key==='Enter')$('lockBtn').click()};
+// Auto-Sperre: 60 s im Hintergrund
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(KEY&&Date.now()-hiddenAt>60000)initLock()});
+$('lockNow').onclick=initLock;
+
+/* ---------- Daten ---------- */
+async function getIndex(){return openJSON(await dbGet('index'))}
+async function setIndex(ix){await dbSet('index',await sealJSON(ix))}
+async function getImg(key){const b=await dbGet(key);return b?open_(b):null}
+
+/* ---------- Liste ---------- */
+async function renderList(){
+  freeURLs();const ix=await getIndex();const g=$('grid');g.innerHTML='';
+  $('empty').classList.toggle('hidden',ix.length>0);
+  ix.sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
+  for(const c of ix){
+    const t=document.createElement('div');t.className='tile';
+    const img=await getImg('img:'+c.id+':f');
+    if(img){const i=document.createElement('img');i.src=toURL(img);t.appendChild(i)}
+    else{const p=document.createElement('div');p.className='ph';p.textContent=ICON[c.type]||'🗂️';t.appendChild(p)}
+    const d=daysLeft(c.exp);
+    if(d!==null&&d<=60){const b=document.createElement('span');b.className='badge'+(d<0?' x':'');b.textContent=d<0?'abgelaufen':'noch '+d+' T';t.appendChild(b)}
+    const tt=document.createElement('div');tt.className='t';tt.textContent=c.name||c.type;
+    const s=document.createElement('div');s.className='s';s.textContent=c.type;tt.appendChild(s);t.appendChild(tt);
+    t.onclick=()=>openView(c.id);g.appendChild(t);
+  }
+  show('list');
+}
+$('menuBtn').onclick=()=>$('menu').classList.toggle('hidden');
+
+/* ---------- Bearbeiten ---------- */
+let cur=null,newF=null,newB=null,isNew=false;
+async function openEdit(id){
+  freeURLs();newF=newB=null;isNew=!id;const ix=await getIndex();
+  cur=id?ix.find(c=>c.id===id):{id:crypto.randomUUID(),type:'Personalausweis',name:'',num:'',exp:'',note:''};
+  $('editTitle').textContent=id?'Karte bearbeiten':'Neue Karte';
+  $('fType').value=cur.type;$('fName').value=cur.name;$('fNum').value=cur.num;$('fExp').value=cur.exp;$('fNote').value=cur.note;
+  for(const s of['f','b']){const b=id&&await getImg('img:'+cur.id+':'+s);$(s+'Img').src=b?toURL(b):''}
+  $('delBtn').classList.toggle('hidden',!id);show('edit');
+}
+$('addBtn').onclick=()=>openEdit(null);
+$('fBtn').onclick=()=>$('camF').click();$('bBtn').onclick=()=>$('camB').click();
+$('camF').onchange=async e=>{if(e.target.files[0]){newF=await shrink(e.target.files[0]);$('fImg').src=toURL(newF)}e.target.value=''};
+$('camB').onchange=async e=>{if(e.target.files[0]){newB=await shrink(e.target.files[0]);$('bImg').src=toURL(newB)}e.target.value=''};
+$('saveBtn').onclick=async()=>{
+  Object.assign(cur,{type:$('fType').value,name:$('fName').value.trim(),num:$('fNum').value.trim(),exp:$('fExp').value,note:$('fNote').value});
+  if(newF)await dbSet('img:'+cur.id+':f',await seal(newF));
+  if(newB)await dbSet('img:'+cur.id+':b',await seal(newB));
+  const ix=await getIndex();const i=ix.findIndex(c=>c.id===cur.id);if(i<0)ix.push(cur);else ix[i]=cur;
+  await setIndex(ix);openView(cur.id);
+};
+$('delBtn').onclick=async()=>{
+  if(!confirm('Diese Karte endgültig löschen?'))return;
+  await dbDel('img:'+cur.id+':f');await dbDel('img:'+cur.id+':b');
+  await setIndex((await getIndex()).filter(c=>c.id!==cur.id));renderList();
+};
+$('editBack').onclick=()=>isNew?renderList():openView(cur.id);
+
+/* ---------- Ansicht ---------- */
+let vSide='f',vImgs={};
+async function openView(id){
+  freeURLs();const c=(await getIndex()).find(x=>x.id===id);cur=c;vSide='f';vImgs={};
+  for(const s of['f','b']){const b=await getImg('img:'+id+':'+s);if(b)vImgs[s]=toURL(b)}
+  $('vTitle').textContent=c.name||c.type;
+  const info=$('vInfo');info.innerHTML='';
+  const add=(k,v)=>{if(!v)return;const d=document.createElement('div');d.className='kv';const b=document.createElement('b');b.textContent=k;d.appendChild(b);d.appendChild(document.createTextNode(v));info.appendChild(d)};
+  add('Art',c.type);add('Nummer',c.num);
+  if(c.exp){const d=daysLeft(c.exp);add('Gültig bis',new Date(c.exp).toLocaleDateString('de-DE')+(d<0?'  (abgelaufen)':d<=60?'  (noch '+d+' Tage)':''))}
+  add('Notizen',c.note);
+  if(c.num){const b=document.createElement('button');b.textContent='Nummer kopieren';b.onclick=()=>navigator.clipboard.writeText(c.num).then(()=>b.textContent='Kopiert ✓');info.appendChild(b)}
+  paintView();show('view');
+}
+function paintView(){$('vImg').src=vImgs[vSide]||'';$('vImg').classList.toggle('hidden',!vImgs[vSide]);$('vFlip').textContent=vSide==='f'?'Rückseite zeigen':'Vorderseite zeigen';$('vFlip').disabled=!vImgs.b&&!vImgs.f}
+$('vFlip').onclick=()=>{vSide=vSide==='f'?'b':'f';paintView()};
+$('vFull').onclick=()=>{if(!vImgs[vSide])return;$('fullImg').src=vImgs[vSide];$('full').classList.remove('hidden');$('full').requestFullscreen?.().catch(()=>{})};
+$('full').onclick=()=>{$('full').classList.add('hidden');if(document.fullscreenElement)document.exitFullscreen()};
+$('viewBack').onclick=renderList;$('vEdit').onclick=()=>openEdit(cur.id);
+
+/* ---------- Backup (bleibt verschlüsselt) ---------- */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ser=v=>v instanceof Uint8Array?{$b:b64(v)}:v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,ser(x)])):v;
+const des=v=>v&&typeof v==='object'?(v.$b!==undefined?unb64(v.$b):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,des(x)]))):v;
+$('exportBtn').onclick=async()=>{
+  const out={app:'kartenwallet',v:1,data:{}};for(const k of await dbKeys())out.data[k]=ser(await dbGet(k));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
+  a.download='karten-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='kartenwallet')throw 0;
+    if(!confirm('Backup importieren? Alle Karten auf diesem Gerät werden ersetzt. Danach mit dem Passwort des Backups entsperren.'))return;
+    for(const k of await dbKeys())await dbDel(k);
+    for(const[k,v]of Object.entries(j.data))await dbSet(k,des(v));
+    initLock();
+  }catch{alert('Keine gültige Backup-Datei.')}
+};
+
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+initLock();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
