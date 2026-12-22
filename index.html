@@ -110,11 +110,11 @@ input[type=color]{height:44px;padding:4px}
     <div class="shots">
       <div class="shot" data-side="f">
         <img class="pv" alt="">
-        <div class="btns"><button class="s" data-act="cam">📷 Vorne</button><button class="s" data-act="gal">🖼️</button><button class="s" data-act="crop" title="Zuschneiden">✂️</button><button class="s" data-act="ocr" title="Auslesen">🔍</button></div>
+        <div class="btns"><button class="s" data-act="cam">📷 Vorne</button><button class="s" data-act="gal">🖼️</button><button class="s" data-act="crop" title="Zuschneiden">✂️</button><button class="s" data-act="rot" title="90° drehen">↻</button><button class="s" data-act="ocr" title="Auslesen">🔍</button></div>
       </div>
       <div class="shot" data-side="b">
         <img class="pv" alt="">
-        <div class="btns"><button class="s" data-act="cam">📷 Hinten</button><button class="s" data-act="gal">🖼️</button><button class="s" data-act="crop" title="Zuschneiden">✂️</button><button class="s" data-act="ocr" title="Auslesen">🔍</button></div>
+        <div class="btns"><button class="s" data-act="cam">📷 Hinten</button><button class="s" data-act="gal">🖼️</button><button class="s" data-act="crop" title="Zuschneiden">✂️</button><button class="s" data-act="rot" title="90° drehen">↻</button><button class="s" data-act="ocr" title="Auslesen">🔍</button></div>
       </div>
     </div>
     <input id="camIn" type="file" accept="image/*" capture="environment" class="hidden">
@@ -138,7 +138,7 @@ input[type=color]{height:44px;padding:4px}
     <label>Schriftfarbe</label><div class="chips" id="chips2"></div>
     <label>Logo</label>
     <img id="logoPrev" class="logoPrev hidden" alt="">
-    <div class="btns"><button class="s" id="logoFromPhoto">✂️ Aus Vorderseite ausschneiden</button><button class="s" id="logoGal">🖼️ Bild wählen</button><button class="s hidden" id="logoDel">Entfernen</button></div>
+    <div class="btns"><button class="s" id="logoFromPhoto">✂️ Aus Vorderseite ausschneiden</button><button class="s" id="logoGal">🖼️ Bild wählen</button><button class="s hidden" id="logoRot">↻ Drehen</button><button class="s hidden" id="logoDel">Entfernen</button></div>
 
     <h3>Barcode-Karte (Kundenkarte)</h3>
     <p class="hint">Mit Barcode zeigt die App eine scanbare Karte an. Den Barcode kannst du auch aus einem Foto oder Screenshot auslesen lassen (🔍).</p>
@@ -153,7 +153,7 @@ input[type=color]{height:44px;padding:4px}
     </div>
     <label>Foto auf der Karte</label>
     <img id="portPrev" class="portPrev hidden" alt="">
-    <div class="btns"><button class="s" id="portGal">🖼️ Foto wählen</button><button class="s" id="portCam">📷 Aufnehmen</button><button class="s hidden" id="portDel">Entfernen</button></div>
+    <div class="btns"><button class="s" id="portGal">🖼️ Foto wählen</button><button class="s" id="portCam">📷 Aufnehmen</button><button class="s hidden" id="portRot">↻ Drehen</button><button class="s hidden" id="portDel">Entfernen</button></div>
 
     <h3>Sonstiges</h3>
     <label>Notizen</label><textarea id="fNote" rows="3"></textarea>
@@ -176,7 +176,7 @@ input[type=color]{height:44px;padding:4px}
 
 <!-- Zuschneide-Editor -->
 <section id="crop" class="hidden">
-  <div class="bar"><button id="cropCancel">Abbrechen</button><span class="sp"></span><button id="cropAll">Ganzes Bild</button><button id="cropAuto">Auto</button><button class="p" id="cropOk">Übernehmen</button></div>
+  <div class="bar"><button id="cropCancel">Abbrechen</button><span class="sp"></span><button id="cropRot" title="90° drehen">↻</button><button id="cropAll">Ganzes Bild</button><button id="cropAuto">Auto</button><button class="p" id="cropOk">Übernehmen</button></div>
   <div id="cropMsg">Ziehe die Ecken auf die Kartenkanten.</div>
   <div id="cropWrap"><canvas id="cropCv"></canvas></div>
 </section>
@@ -216,6 +216,8 @@ function freeURLs(){while(urls.length)URL.revokeObjectURL(urls.pop())}
 function isPNG(b){return b&&b[0]===0x89&&b[1]===0x50}
 const imgURL=b=>toURL(b,isPNG(b)?'image/png':'image/jpeg');
 
+function rotate90(c){const o=document.createElement('canvas');o.width=c.height;o.height=c.width;const x=o.getContext('2d');x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(c,0,0);return o}
+async function rotateBytes(b){const c=rotate90(toCanvas(await loadBitmap(b),4000));return isPNG(b)?canvasBytes(c,'image/png'):canvasBytes(c)}
 /* ================= Kartenrand erkennen ================= */
 // Liefert 4 Ecken [tl,tr,br,bl] in Koordinaten des übergebenen Canvas
 function detectCard(src){
@@ -313,6 +315,7 @@ function cropEditor(src,{auto=true,msg}={}){
     $('cropCancel').onclick=()=>done(null);
     $('cropAll').onclick=()=>{q=full();draw()};
     $('cropAuto').onclick=runAuto;
+    $('cropRot').onclick=()=>{q=q.map(p=>({x:src.height-p.y,y:p.x}));q=[q[3],q[0],q[1],q[2]];src=rotate90(src);layout()};
     $('cropOk').onclick=()=>done(warp(src,order(q)));
     window.addEventListener('resize',layout);requestAnimationFrame(()=>{layout();if(auto)runAuto()});
   });
@@ -474,8 +477,8 @@ function fillChips(box,pal,getv,setv){box.innerHTML='';for(const col of pal){con
   const ci=document.createElement('input');ci.type='color';ci.value=getv();ci.style.width='48px';ci.style.margin='0';ci.oninput=()=>{setv(ci.value);[...box.querySelectorAll('.chip')].forEach(x=>x.classList.remove('on'))};box.appendChild(ci)}
 async function refreshEditImgs(){
   for(const s of['f','b']){const b=await pendImg(s);const im=document.querySelector(`.shot[data-side="${s}"] .pv`);if(b)im.src=imgURL(b);else im.removeAttribute('src');}
-  const l=await pendImg('l');$('logoPrev').classList.toggle('hidden',!l);if(l)$('logoPrev').src=imgURL(l);$('logoDel').classList.toggle('hidden',!l);
-  const p=await pendImg('p');$('portPrev').classList.toggle('hidden',!p);if(p)$('portPrev').src=imgURL(p);$('portDel').classList.toggle('hidden',!p);
+  const l=await pendImg('l');$('logoPrev').classList.toggle('hidden',!l);if(l)$('logoPrev').src=imgURL(l);$('logoDel').classList.toggle('hidden',!l);$('logoRot').classList.toggle('hidden',!l);
+  const p=await pendImg('p');$('portPrev').classList.toggle('hidden',!p);if(p)$('portPrev').src=imgURL(p);$('portDel').classList.toggle('hidden',!p);$('portRot').classList.toggle('hidden',!p);
 }
 async function openEdit(id){
   freeURLs();pend={};autoSet.clear();isNew=!id;const ix=await getIndex();
@@ -530,7 +533,7 @@ async function scan(side,cv){
   setStatus(found.length?'Erkannt: '+found.join(', ')+'. Bitte prüfen.':'Nichts Neues erkannt. Leere Felder werden nur gefüllt, wenn etwas gefunden wird.');
 }
 document.querySelectorAll('.shot').forEach(sh=>{const s=sh.dataset.side;sh.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  const a=b.dataset.act;if(a==='cam')addPhoto(s,true);else if(a==='gal')addPhoto(s,false);else if(a==='crop')recrop(s);else scan(s)})});
+  const a=b.dataset.act;if(a==='cam')addPhoto(s,true);else if(a==='gal')addPhoto(s,false);else if(a==='crop')recrop(s);else if(a==='rot')rot(s);else scan(s)})});
 document.querySelectorAll('#edit input').forEach(i=>i.addEventListener('input',()=>i.classList.remove('auto')));
 
 // Logo
@@ -539,6 +542,8 @@ $('logoFromPhoto').onclick=async()=>{const b=await pendImg('f');if(!b)return ale
   pend.l=await canvasBytes(toCanvas(out,600),'image/png');refreshEditImgs()};
 $('logoGal').onclick=async()=>{const f=await pickImage(false);if(!f)return;const src=toCanvas(await loadBitmap(f),1600);
   const out=await cropEditor(src,{auto:false,msg:'Ziehe die Ecken eng um das Logo. „Ganzes Bild“ nimmt alles.'});if(!out)return;pend.l=await canvasBytes(toCanvas(out,600),'image/png');refreshEditImgs()};
+async function rot(s){const b=await pendImg(s);if(!b)return alert('Noch kein Bild vorhanden.');pend[s]=await rotateBytes(b);refreshEditImgs()}
+$('logoRot').onclick=()=>rot('l');$('portRot').onclick=()=>rot('p');
 $('logoDel').onclick=()=>{pend.l=null;refreshEditImgs()};
 // Porträt
 async function portrait(camera){const f=await pickImage(camera);if(!f)return;const src=toCanvas(await loadBitmap(f),1600);
