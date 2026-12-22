@@ -8,34 +8,71 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--fg:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--warn:#f59e0b;--bad:#ef4444}
+:root{--bg:#0f172a;--card:#1e293b;--fg:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--warn:#f59e0b;--bad:#ef4444;--ok:#22c55e}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
 header{position:sticky;top:0;background:var(--bg);padding:14px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #334155;z-index:2}
-header h1{font-size:18px;margin:0;flex:1}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#334155;color:var(--fg);cursor:pointer}
+button:disabled{opacity:.5}
 button.p{background:var(--acc);color:#082f49;font-weight:600}button.d{background:var(--bad);color:#fff}
+button.s{padding:7px 10px;font-size:14px}
 input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #475569;background:#0b1220;color:var(--fg);margin:4px 0 12px}
+input.auto{border-color:var(--ok);box-shadow:0 0 0 2px #22c55e55}
 label{font-size:13px;color:var(--mut)}
 main{padding:16px;max-width:640px;margin:0 auto}
+h3{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600}
 .hidden{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
-.tile img,.tile .ph{width:100%;aspect-ratio:1.586;object-fit:cover;display:block;background:#0b1220}
-.tile .ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:32px}
-.tile .t{padding:8px 10px;font-size:14px}.tile .s{font-size:12px;color:var(--mut)}
+.tile{border-radius:14px;overflow:hidden;cursor:pointer;position:relative;aspect-ratio:1.586;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;box-shadow:0 2px 8px #0006}
+.tile img{max-width:78%;max-height:58%;object-fit:contain;border-radius:6px}
+.tile .em{font-size:34px;line-height:1}
+.tile .t{font-size:14px;font-weight:600;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .s{font-size:11px;opacity:.75}
 .badge{position:absolute;top:6px;right:6px;font-size:11px;padding:2px 6px;border-radius:6px;background:var(--warn);color:#000}
 .badge.x{background:var(--bad);color:#fff}
 .center{max-width:360px;margin:12vh auto;padding:16px;text-align:center}
 .err{color:var(--bad);min-height:1.2em}
-.shots{display:flex;gap:10px}.shot{flex:1;text-align:center}
-.shot img{width:100%;aspect-ratio:1.586;object-fit:cover;border-radius:10px;background:#0b1220;display:block;margin-bottom:6px}
+.shots{display:flex;gap:10px}.shot{flex:1;min-width:0}
+.shot .pv:not([src]){visibility:visible;content:url('data:image/gif;base64,R0lGODlhAQABAAAAACw=')}
+.shot .pv{width:100%;aspect-ratio:1.586;object-fit:contain;border-radius:10px;background:#0b1220;display:block;margin-bottom:6px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
 .viewimg{width:100%;border-radius:14px;background:#000;display:block}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
 .kv{background:var(--card);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
 .kv b{display:block;font-size:12px;color:var(--mut);font-weight:400}
-#full{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9}
-#full img{max-width:100%;max-height:100%}
+.full{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9}
+.full img{max-width:100%;max-height:100%}
+.full.white{background:#fff}
+.full svg{width:94vw;height:auto;max-height:60vh}
 .hint{font-size:13px;color:var(--mut);line-height:1.4}
+.status{font-size:13px;color:var(--acc);min-height:1.2em;margin:6px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.chip{width:34px;height:34px;border-radius:50%;border:2px solid #475569;padding:0}
+.chip.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
+input[type=color]{height:44px;padding:4px}
+.logoPrev{height:56px;max-width:160px;object-fit:contain;background:#fff1;border-radius:8px;display:block;margin-bottom:6px}
+.portPrev{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#fff1;display:block;margin-bottom:6px}
+.tabs{display:flex;gap:6px;margin:14px 0 10px}.tabs button{flex:1}.tabs button.on{background:var(--acc);color:#082f49;font-weight:600}
+/* Barcode-Karte */
+.bc{position:relative;border-radius:22px;overflow:hidden;background:#fff;aspect-ratio:.6;max-height:80vh;margin:0 auto;box-shadow:0 4px 20px #0008}
+.bc .top{position:absolute;left:0;right:0;top:0;padding:7% 8% 0;text-align:center;cursor:pointer}
+.bc .top svg{width:100%;height:auto;display:block}
+.bc .digits{font:500 clamp(13px,4.2vw,22px) ui-monospace,Menlo,monospace;color:#111;margin-top:4px;letter-spacing:.5px;white-space:nowrap;overflow:hidden}
+.bc .fill{position:absolute;inset:0;clip-path:polygon(0 42%,100% 20%,100% 100%,0 100%)}
+.bc .logo{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);max-width:46%;max-height:11%;object-fit:contain}
+.bc .logoTxt{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);font:800 clamp(20px,7vw,34px) system-ui;padding:4px 14px;white-space:nowrap}
+.bc .port{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:36%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#0002}
+.bc .who{position:absolute;left:0;right:0;top:72%;text-align:center;padding:0 6%}
+.bc .who .n{font:800 clamp(18px,6vw,30px) system-ui;letter-spacing:-.3px}
+.bc .who .c{font:700 clamp(13px,4.3vw,20px) system-ui;text-transform:uppercase;margin-top:4px}
+/* Zuschneiden */
+#crop{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column}
+#crop .bar{display:flex;gap:8px;padding:10px;background:#0f172a;flex-wrap:wrap;align-items:center}
+#crop .bar .sp{flex:1}
+#cropWrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+#cropCv{position:absolute;left:0;top:0}
+#cropMsg{color:var(--mut);font-size:13px;padding:0 10px 10px;background:#0f172a}
 </style>
 </head>
 <body>
@@ -57,7 +94,7 @@ main{padding:16px;max-width:640px;margin:0 auto}
   <main>
     <div id="menu" class="row hidden">
       <button id="exportBtn">Backup exportieren</button>
-      <label style="display:contents"><button id="importBtn">Backup importieren</button></label>
+      <button id="importBtn">Backup importieren</button>
       <input id="importFile" type="file" accept=".json,application/json" class="hidden">
       <button id="lockNow">Sperren</button>
     </div>
@@ -71,23 +108,56 @@ main{padding:16px;max-width:640px;margin:0 auto}
   <header><button id="editBack">←</button><h1 id="editTitle">Neue Karte</h1><button class="p" id="saveBtn">Speichern</button></header>
   <main>
     <div class="shots">
-      <div class="shot"><img id="fImg" alt=""><button id="fBtn" style="width:100%">📷 Vorderseite</button></div>
-      <div class="shot"><img id="bImg" alt=""><button id="bBtn" style="width:100%">📷 Rückseite</button></div>
+      <div class="shot" data-side="f">
+        <img class="pv" alt="">
+        <div class="btns"><button class="s" data-act="cam">📷 Vorne</button><button class="s" data-act="gal">🖼️</button><button class="s" data-act="crop" title="Zuschneiden">✂️</button><button class="s" data-act="ocr" title="Auslesen">🔍</button></div>
+      </div>
+      <div class="shot" data-side="b">
+        <img class="pv" alt="">
+        <div class="btns"><button class="s" data-act="cam">📷 Hinten</button><button class="s" data-act="gal">🖼️</button><button class="s" data-act="crop" title="Zuschneiden">✂️</button><button class="s" data-act="ocr" title="Auslesen">🔍</button></div>
+      </div>
     </div>
-    <input id="camF" type="file" accept="image/*" capture="environment" class="hidden">
-    <input id="camB" type="file" accept="image/*" capture="environment" class="hidden">
-    <br>
+    <input id="camIn" type="file" accept="image/*" capture="environment" class="hidden">
+    <input id="galIn" type="file" accept="image/*" class="hidden">
+    <div class="status" id="ocrStatus"></div>
+    <p class="hint">Nach jedem neuen Foto wird der Kartenrand erkannt. Du kannst die Ecken verschieben. Danach liest die App Nummer, Gültigkeit, IBAN und Barcode aus. Grün markierte Felder wurden automatisch erkannt, bitte prüfen.</p>
+
     <label>Art</label>
     <select id="fType">
       <option>Personalausweis</option><option>Reisepass</option><option>Führerschein</option>
       <option>Krankenkasse</option><option>Bankkarte</option><option>Versicherung</option>
       <option>Mitgliedschaft</option><option>Kundenkarte</option><option>Sonstiges</option>
     </select>
-    <label>Bezeichnung</label><input id="fName" placeholder="z. B. TK Gesundheitskarte">
-    <label>Nummer</label><input id="fNum" inputmode="text" autocomplete="off">
+    <label>Bezeichnung</label><input id="fName" placeholder="z. B. Gesundheitskarte">
+    <label>Nummer</label><input id="fNum" autocomplete="off">
     <label>Gültig bis</label><input id="fExp" type="date">
+    <label>IBAN</label><input id="fIban" autocomplete="off" placeholder="nur bei Bankkarten">
+
+    <h3>Aussehen in der Übersicht</h3>
+    <label>Hauptfarbe</label><div class="chips" id="chips1"></div>
+    <label>Schriftfarbe</label><div class="chips" id="chips2"></div>
+    <label>Logo</label>
+    <img id="logoPrev" class="logoPrev hidden" alt="">
+    <div class="btns"><button class="s" id="logoFromPhoto">✂️ Aus Vorderseite ausschneiden</button><button class="s" id="logoGal">🖼️ Bild wählen</button><button class="s hidden" id="logoDel">Entfernen</button></div>
+
+    <h3>Barcode-Karte (Kundenkarte)</h3>
+    <p class="hint">Mit Barcode zeigt die App eine scanbare Karte an. Den Barcode kannst du auch aus einem Foto oder Screenshot auslesen lassen (🔍).</p>
+    <div class="two">
+      <div><label>Format</label><select id="fBcFmt"><option value="">kein Barcode</option><option value="itf">ITF (2 aus 5)</option><option value="code128">Code 128</option><option value="ean13">EAN-13</option></select></div>
+      <div><label>Barcode-Inhalt</label><input id="fBcVal" autocomplete="off" inputmode="text"></div>
+    </div>
+    <div class="err" id="bcErr"></div>
+    <div class="two">
+      <div><label>Name</label><input id="fHolder" autocomplete="off"></div>
+      <div><label>Firma</label><input id="fCompany" autocomplete="off"></div>
+    </div>
+    <label>Foto auf der Karte</label>
+    <img id="portPrev" class="portPrev hidden" alt="">
+    <div class="btns"><button class="s" id="portGal">🖼️ Foto wählen</button><button class="s" id="portCam">📷 Aufnehmen</button><button class="s hidden" id="portDel">Entfernen</button></div>
+
+    <h3>Sonstiges</h3>
     <label>Notizen</label><textarea id="fNote" rows="3"></textarea>
-    <button class="d hidden" id="delBtn" style="width:100%">Karte löschen</button>
+    <button class="d hidden" id="delBtn" style="width:100%;margin-top:10px">Karte löschen</button>
   </main>
 </section>
 
@@ -95,16 +165,25 @@ main{padding:16px;max-width:640px;margin:0 auto}
 <section id="view" class="hidden">
   <header><button id="viewBack">←</button><h1 id="vTitle"></h1><button id="vEdit">Bearbeiten</button></header>
   <main>
-    <img id="vImg" class="viewimg" alt="">
-    <div class="row"><button id="vFlip" class="p" style="flex:1">Rückseite zeigen</button><button id="vFull">Vollbild</button></div>
+    <div id="vCard"></div>
+    <div class="tabs" id="vTabs"></div>
+    <img id="vImg" class="viewimg hidden" alt="">
+    <div class="row"><button id="vFull" class="hidden">Vollbild</button></div>
     <div id="vInfo"></div>
   </main>
 </section>
-<div id="full" class="hidden"><img id="fullImg" alt=""></div>
+<div id="full" class="full hidden"></div>
+
+<!-- Zuschneide-Editor -->
+<section id="crop" class="hidden">
+  <div class="bar"><button id="cropCancel">Abbrechen</button><span class="sp"></span><button id="cropAll">Ganzes Bild</button><button id="cropAuto">Auto</button><button class="p" id="cropOk">Übernehmen</button></div>
+  <div id="cropMsg">Ziehe die Ecken auf die Kartenkanten.</div>
+  <div id="cropWrap"><canvas id="cropCv"></canvas></div>
+</section>
 
 <script>
 "use strict";
-/* ---------- Speicher: IndexedDB ---------- */
+/* ================= Speicher: IndexedDB ================= */
 const DB='kartenwallet',ST='kv';
 const idb=new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function dbOp(mode,fn){const db=await idb;return new Promise((res,rej)=>{const tx=db.transaction(ST,mode),s=tx.objectStore(ST);const r=fn(s);tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
@@ -113,7 +192,7 @@ const dbSet=(k,v)=>dbOp('readwrite',s=>s.put(v,k));
 const dbDel=k=>dbOp('readwrite',s=>s.delete(k));
 const dbKeys=()=>dbOp('readonly',s=>s.getAllKeys());
 
-/* ---------- Krypto: PBKDF2 -> AES-GCM ---------- */
+/* ================= Krypto: PBKDF2 -> AES-GCM ================= */
 const enc=new TextEncoder(),dec=new TextDecoder();
 let KEY=null;
 async function deriveKey(pw,salt){
@@ -125,34 +204,215 @@ async function open_(box,key=KEY){return new Uint8Array(await crypto.subtle.decr
 const sealJSON=o=>seal(enc.encode(JSON.stringify(o)));
 const openJSON=async b=>JSON.parse(dec.decode(await open_(b)));
 
-/* ---------- Bilder: verkleinern + verschlüsseln ---------- */
-async function shrink(file,max=1600){
-  const bmp=await createImageBitmap(file);
-  const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
-  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
-  return new Uint8Array(await blob.arrayBuffer());
+/* ================= Bilder ================= */
+async function loadBitmap(src){ // File/Blob/Uint8Array -> ImageBitmap
+  const blob=src instanceof Uint8Array?new Blob([src],{type:'image/jpeg'}):src;
+  try{return await createImageBitmap(blob,{imageOrientation:'from-image'})}catch{return createImageBitmap(blob)}
 }
-const urls=[];function toURL(bytes){const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));urls.push(u);return u}
+function toCanvas(bmp,max){const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c}
+async function canvasBytes(c,type='image/jpeg',q=.88){const b=await new Promise(r=>c.toBlob(r,type,q));return new Uint8Array(await b.arrayBuffer())}
+const urls=[];function toURL(bytes,type='image/jpeg'){const u=URL.createObjectURL(new Blob([bytes],{type}));urls.push(u);return u}
 function freeURLs(){while(urls.length)URL.revokeObjectURL(urls.pop())}
+function isPNG(b){return b&&b[0]===0x89&&b[1]===0x50}
+const imgURL=b=>toURL(b,isPNG(b)?'image/png':'image/jpeg');
 
-/* ---------- UI-Helfer ---------- */
+/* ================= Kartenrand erkennen ================= */
+// Liefert 4 Ecken [tl,tr,br,bl] in Koordinaten des übergebenen Canvas
+function detectCard(src){
+  const S=360,sc=Math.min(1,S/Math.max(src.width,src.height));
+  const W=Math.round(src.width*sc),H=Math.round(src.height*sc);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  x.filter='blur(1.5px)';x.drawImage(src,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  const mag=new Float32Array(W*H),ang=new Float32Array(W*H);
+  for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const i=y*W+xx;
+    const gx=g[i-W+1]+2*g[i+1]+g[i+W+1]-g[i-W-1]-2*g[i-1]-g[i+W-1];
+    const gy=g[i+W-1]+2*g[i+W]+g[i+W+1]-g[i-W-1]-2*g[i-W]-g[i-W+1];
+    mag[i]=Math.hypot(gx,gy);ang[i]=Math.atan2(gy,gx);}
+  const sorted=Float32Array.from(mag).sort();const thr=Math.max(20,sorted[Math.floor(sorted.length*.9)]);
+  const NT=180,diag=Math.ceil(Math.hypot(W,H)),NR=2*diag+1,acc=new Float32Array(NT*NR);
+  const cs=[],sn=[];for(let t=0;t<NT;t++){cs[t]=Math.cos(t*Math.PI/NT);sn[t]=Math.sin(t*Math.PI/NT)}
+  for(let y=2;y<H-2;y++)for(let xx=2;xx<W-2;xx++){const i=y*W+xx;if(mag[i]<thr)continue;
+    let a=ang[i];if(a<0)a+=Math.PI;let t0=Math.round(a/Math.PI*NT)%NT;
+    for(let dt=-3;dt<=3;dt++){const t=(t0+dt+NT)%NT;const r=Math.round(xx*cs[t]+y*sn[t])+diag;acc[t*NR+r]+=1}}
+  // Spitzen finden
+  let peaks=[];
+  for(let t=0;t<NT;t++)for(let r=1;r<NR-1;r++){const v=acc[t*NR+r];if(v<Math.min(W,H)*.15)continue;
+    let mx=true;for(let dt=-2;dt<=2&&mx;dt++)for(let dr=-3;dr<=3;dr++){if(!dt&&!dr)continue;const tt=(t+dt+NT)%NT,rr=r+dr;if(rr<0||rr>=NR)continue;if(acc[tt*NR+rr]>v){mx=false;break}}
+    if(mx)peaks.push({t,r:r-diag,v});}
+  peaks.sort((a,b)=>b.v-a.v);
+  const nms=[];for(const p of peaks){if(nms.every(q=>Math.min(Math.abs(q.t-p.t),NT-Math.abs(q.t-p.t))>6||Math.abs(q.r-p.r)>12))nms.push(p);if(nms.length>=24)break}
+  const hz=nms.filter(p=>p.t>=45&&p.t<135).slice(0,7),vt=nms.filter(p=>p.t<45||p.t>=135).slice(0,7);
+  const inter=(a,b)=>{const t1=a.t*Math.PI/NT,t2=b.t*Math.PI/NT;const det=Math.cos(t1)*Math.sin(t2)-Math.sin(t1)*Math.cos(t2);if(Math.abs(det)<1e-6)return null;return{x:(a.r*Math.sin(t2)-b.r*Math.sin(t1))/det,y:(b.r*Math.cos(t1)-a.r*Math.cos(t2))/det}};
+  let best=null,bs=0;
+  for(let i=0;i<hz.length;i++)for(let j=i+1;j<hz.length;j++)for(let k=0;k<vt.length;k++)for(let l=k+1;l<vt.length;l++){
+    const pts=[inter(hz[i],vt[k]),inter(hz[i],vt[l]),inter(hz[j],vt[k]),inter(hz[j],vt[l])];if(pts.some(p=>!p))continue;
+    if(pts.some(p=>p.x<-W*.05||p.x>W*1.05||p.y<-H*.05||p.y>H*1.05))continue;
+    const q=order(pts);const area=polyArea(q);if(area<W*H*.12)continue;
+    const wT=dist(q[0],q[1]),wB=dist(q[3],q[2]),hL=dist(q[0],q[3]),hR=dist(q[1],q[2]);
+    const ar=Math.max(wT+wB,hL+hR)/Math.min(wT+wB,hL+hR);if(ar<1.25||ar>2.1)continue;
+    if(Math.max(wT,wB)/Math.min(wT,wB)>1.6||Math.max(hL,hR)/Math.min(hL,hR)>1.6)continue;
+    // Abstimmung: Stimmen der Linien + Bonus für ideales Kartenformat und Fläche
+    const s=(hz[i].v+hz[j].v+vt[k].v+vt[l].v)*(1-Math.min(.5,Math.abs(ar-1.586)))*(0.6+0.4*Math.sqrt(area/(W*H)));
+    if(s>bs){bs=s;best=q}}
+  if(!best)return null;
+  return best.map(p=>({x:Math.min(src.width,Math.max(0,p.x/sc)),y:Math.min(src.height,Math.max(0,p.y/sc))}));
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function polyArea(q){let a=0;for(let i=0;i<4;i++){const p=q[i],n=q[(i+1)%4];a+=p.x*n.y-n.x*p.y}return Math.abs(a)/2}
+function order(pts){const c={x:pts.reduce((s,p)=>s+p.x,0)/4,y:pts.reduce((s,p)=>s+p.y,0)/4};
+  const s=[...pts].sort((a,b)=>Math.atan2(a.y-c.y,a.x-c.x)-Math.atan2(b.y-c.y,b.x-c.x)); // ab -180°: tl zuerst ungefähr
+  let k=0,m=Infinity;s.forEach((p,i)=>{const v=p.x+p.y;if(v<m){m=v;k=i}});return [0,1,2,3].map(i=>s[(k+i)%4])}
+
+/* ================= Perspektivisch entzerren ================= */
+function homography(src,dst){ // bildet dst-Punkte auf src-Punkte ab
+  const A=[],b=[];for(let i=0;i<4;i++){const{x,y}=dst[i],{x:u,y:v}=src[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+    for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+  return b.map((v,i)=>v/A[i][i]);
+}
+function warp(srcCv,q,maxSide=1600){
+  let w=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),h=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
+  const s=Math.min(1,maxSide/Math.max(w,h));w=Math.max(8,Math.round(w*s));h=Math.max(8,Math.round(h*s));
+  const H=homography(q,[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}]);
+  const sd=srcCv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,srcCv.width,srcCv.height),S=sd.data,SW=srcCv.width,SH=srcCv.height;
+  const out=document.createElement('canvas');out.width=w;out.height=h;const od=out.getContext('2d').createImageData(w,h),O=od.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x+.5,Y=y+.5,z=H[6]*X+H[7]*Y+1;
+    let u=(H[0]*X+H[1]*Y+H[2])/z-.5,v=(H[3]*X+H[4]*Y+H[5])/z-.5;
+    u=Math.max(0,Math.min(SW-1.001,u));v=Math.max(0,Math.min(SH-1.001,v));
+    const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i0=(y0*SW+x0)*4,i1=i0+4,i2=i0+SW*4,i3=i2+4,o=(y*w+x)*4;
+    for(let ch=0;ch<4;ch++)O[o+ch]=(S[i0+ch]*(1-fx)+S[i1+ch]*fx)*(1-fy)+(S[i2+ch]*(1-fx)+S[i3+ch]*fx)*fy;}
+  out.getContext('2d').putImageData(od,0,0);return out;
+}
+
+/* ================= Zuschneide-Editor ================= */
+// cropEditor(canvas,{auto:true}) -> Promise<canvas|null>; null = abgebrochen
+function cropEditor(src,{auto=true,msg}={}){
+  return new Promise(resolve=>{
+    const cv=$('cropCv'),wrap=$('cropWrap');$('crop').classList.remove('hidden');
+    $('cropMsg').textContent=msg||'Ziehe die Ecken auf die Kartenkanten.';
+    const full=()=>[{x:0,y:0},{x:src.width,y:0},{x:src.width,y:src.height},{x:0,y:src.height}];
+    const inset=()=>{const m=Math.min(src.width,src.height)*.06;return[{x:m,y:m},{x:src.width-m,y:m},{x:src.width-m,y:src.height-m},{x:m,y:src.height-m}]};
+    let q=inset(),sc=1,ox=0,oy=0,drag=-1;
+    const runAuto=()=>{const r=detectCard(src);if(r){q=r;$('cropMsg').textContent='Karte erkannt. Ecken bei Bedarf verschieben.'}else{q=inset();$('cropMsg').textContent='Kein Kartenrand erkannt. Bitte Ecken von Hand setzen.'}draw()};
+    function layout(){const W=wrap.clientWidth,H=wrap.clientHeight;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.width=W+'px';cv.style.height=H+'px';
+      sc=Math.min((W-40)/src.width,(H-40)/src.height);ox=(W-src.width*sc)/2;oy=(H-src.height*sc)/2;draw()}
+    function draw(){const x=cv.getContext('2d');x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);x.clearRect(0,0,cv.width,cv.height);
+      x.drawImage(src,ox,oy,src.width*sc,src.height*sc);
+      const P=q.map(p=>({x:ox+p.x*sc,y:oy+p.y*sc}));
+      x.fillStyle='#0009';x.beginPath();x.rect(0,0,cv.width,cv.height);x.moveTo(P[0].x,P[0].y);for(let i=3;i>=0;i--)x.lineTo(P[i].x,P[i].y);x.closePath();x.fill('evenodd');
+      x.strokeStyle='#38bdf8';x.lineWidth=2;x.beginPath();P.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.stroke();
+      for(const p of P){x.fillStyle='#38bdf8';x.beginPath();x.arc(p.x,p.y,11,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,4,0,7);x.fill()}}
+    const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/sc,y:(e.clientY-r.top-oy)/sc}};
+    cv.onpointerdown=e=>{const p=pos(e);let b=-1,bd=40/sc;q.forEach((c,i)=>{const d=dist(c,p);if(d<bd){bd=d;b=i}});drag=b;if(b>=0)cv.setPointerCapture(e.pointerId)};
+    cv.onpointermove=e=>{if(drag<0)return;const p=pos(e);q[drag]={x:Math.max(0,Math.min(src.width,p.x)),y:Math.max(0,Math.min(src.height,p.y))};draw()};
+    cv.onpointerup=cv.onpointercancel=()=>drag=-1;
+    const done=r=>{$('crop').classList.add('hidden');window.removeEventListener('resize',layout);resolve(r)};
+    $('cropCancel').onclick=()=>done(null);
+    $('cropAll').onclick=()=>{q=full();draw()};
+    $('cropAuto').onclick=runAuto;
+    $('cropOk').onclick=()=>done(warp(src,order(q)));
+    window.addEventListener('resize',layout);requestAnimationFrame(()=>{layout();if(auto)runAuto()});
+  });
+}
+
+/* ================= Barcodes ================= */
+const ITF=['nnwwn','wnnnw','nwnnw','wwnnn','nnwnw','wnwnn','nwwnn','nnnww','wnnwn','nwnwn'];
+function encITF(s){ // -> Folge von Breiten, beginnt mit Strich
+  let d=s.replace(/\D/g,'');if(!d)throw'ITF braucht Ziffern.';if(d.length%2)d='0'+d;
+  const w=c=>c==='w'?3:1,out=[1,1,1,1];
+  for(let i=0;i<d.length;i+=2){const a=ITF[+d[i]],b=ITF[+d[i+1]];for(let k=0;k<5;k++)out.push(w(a[k]),w(b[k]))}
+  out.push(3,1,1);return out;
+}
+const EL=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const EG=EL.map(p=>[...p].map(c=>c==='0'?'1':'0').reverse().join('')),ER=EL.map(p=>[...p].map(c=>c==='0'?'1':'0').join(''));
+const EPAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function eanCheck(d12){let s=0;for(let i=0;i<12;i++)s+=(+d12[i])*(i%2?3:1);return(10-s%10)%10}
+function encEAN13(s){let d=s.replace(/\D/g,'');
+  if(d.length===12)d+=eanCheck(d);if(d.length!==13)throw'EAN-13 braucht 12 oder 13 Ziffern.';
+  if(eanCheck(d)!==+d[12])throw'EAN-13 Prüfziffer stimmt nicht.';
+  let bits='101';const par=EPAR[+d[0]];for(let i=1;i<7;i++)bits+=(par[i-1]==='L'?EL:EG)[+d[i]];bits+='01010';for(let i=7;i<13;i++)bits+=ER[+d[i]];bits+='101';
+  const out=[];let cur='1',n=0;for(const b of bits){if(b===cur)n++;else{out.push(n);cur=b;n=1}}out.push(n);return out;
+}
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function encC128(s){if(!s)throw'Code 128 braucht Inhalt.';const codes=[];
+  if(/^\d+$/.test(s)&&s.length%2===0&&s.length>=4){codes.push(105);for(let i=0;i<s.length;i+=2)codes.push(+s.substr(i,2))}
+  else{codes.push(104);for(const ch of s){const c=ch.charCodeAt(0);if(c<32||c>126)throw'Code 128: nicht erlaubtes Zeichen „'+ch+'“.';codes.push(c-32)}}
+  let sum=codes[0];for(let i=1;i<codes.length;i++)sum+=codes[i]*i;codes.push(sum%103,106);
+  return codes.flatMap(c=>[...C128[c]].map(Number));
+}
+function barcodeSVG(fmt,val){
+  const w=fmt==='itf'?encITF(val):fmt==='ean13'?encEAN13(val):encC128(val);
+  const q=10,total=w.reduce((a,b)=>a+b,0)+2*q,h=Math.round(total*.2);
+  let x=q,r='';w.forEach((v,i)=>{if(i%2===0)r+=`<rect x="${x}" y="0" width="${v}" height="${h}"/>`;x+=v});
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${h}" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+/* ================= Texterkennung (lokal, Tesseract) ================= */
+let ocrWorker=null;
+async function getOCR(){
+  if(ocrWorker)return ocrWorker;
+  if(!window.Tesseract)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/ocr/tesseract.min.js';s.onload=res;s.onerror=()=>rej('Texterkennung konnte nicht geladen werden (offline?).');document.head.appendChild(s)});
+  const base=new URL('vendor/ocr/',location.href).href;
+  ocrWorker=await Tesseract.createWorker('deu',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,
+    logger:m=>{if(m.status&&m.progress!=null)setStatus('Texterkennung: '+({'loading tesseract core':'lade Programm','loading language traineddata':'lade Sprachdaten','initializing api':'starte','recognizing text':'lese'}[m.status]||m.status)+' '+Math.round(m.progress*100)+' %')}});
+  return ocrWorker;
+}
+function luhn(d){let s=0,alt=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(alt){n*=2;if(n>9)n-=9}s+=n;alt=!alt}return s%10===0}
+function ibanOK(i){if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(i))return false;const r=(i.slice(4)+i.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const ch of r)m=(m*10+ +ch)%97;return m===1}
+function parseCardText(txt,type){
+  const res={};const T=txt.replace(/[‐–—]/g,'-');
+  // IBAN
+  const ibanCand=T.toUpperCase().replace(/[^A-Z0-9\n ]/g,' ').match(/[A-Z]{2}\s?\d{2}(?:\s?[A-Z0-9O]){10,30}/g)||[];
+  for(let c of ibanCand){c=c.replace(/\s/g,'');for(let L=Math.min(34,c.length);L>=15;L--){let x=c.slice(0,L);x=x.slice(0,4)+x.slice(4).replace(/O/g,'0');if(ibanOK(x)){res.iban=x.replace(/(.{4})/g,'$1 ').trim();break}}if(res.iban)break}
+  // Kartennummer mit Luhn (Bank-/Kreditkarten)
+  for(const m of T.match(/(?:\d[ -]?){13,19}/g)||[]){const d=m.replace(/\D/g,'');if(d.length>=13&&d.length<=19&&luhn(d)&&!(res.iban&&res.iban.replace(/\s/g,'').includes(d))){res.num=d.replace(/(.{4})/g,'$1 ').trim();break}}
+  // Versichertennummer: 1 Buchstabe + 9 Ziffern
+  if(!res.num){const m=T.match(/\b([A-Z])\s?(\d{9})\b/);if(m)res.num=m[1]+m[2]}
+  // Führerschein (Feld 5) / Ausweisnummer
+  if(!res.num&&/Führerschein|Fuhrerschein/i.test(type)){const m=T.match(/\b[A-Z0-9]{11}\b/);if(m&&/\d/.test(m[0]))res.num=m[0]}
+  if(!res.num&&/Ausweis|Reisepass/.test(type)){const m=T.match(/\b[CFGHJKLMNPRTVWXYZ][CFGHJKLMNPRTVWXYZ0-9]{8}\b/);if(m&&/\d/.test(m[0]))res.num=m[0]}
+  if(!res.num){const all=(T.match(/\d[\d ]{5,}\d/g)||[]).map(s=>s.trim()).sort((a,b)=>b.replace(/\D/g,'').length-a.replace(/\D/g,'').length);if(all[0])res.num=all[0]}
+  // Datum: spätestes Datum = Gültigkeit
+  const dates=[];
+  for(const m of T.matchAll(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\b/g)){let[_,d,mo,y]=m;y=+y;if(y<100)y+=2000;if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&y>1900&&y<2100)dates.push(new Date(Date.UTC(y,mo-1,d)))}
+  for(const m of T.matchAll(/(?<![\d.\/])(\d{2})\s?\/\s?(\d{2}|\d{4})(?![\d.\/])/g)){let mo=+m[1],y=+m[2];if(y<100)y+=2000;if(mo>=1&&mo<=12&&y>=2000&&y<2100)dates.push(new Date(Date.UTC(y,mo,0)))}
+  if(dates.length){const d=dates.sort((a,b)=>b-a)[0];if(d.getUTCFullYear()>=new Date().getFullYear()-10)res.exp=d.toISOString().slice(0,10)}
+  return res;
+}
+async function readBarcode(cv){
+  if(!('BarcodeDetector' in window))return null;
+  try{const fm=await BarcodeDetector.getSupportedFormats();const want=['itf','code_128','ean_13'].filter(f=>fm.includes(f));if(!want.length)return null;
+    const r=await new BarcodeDetector({formats:want}).detect(cv);if(!r.length)return null;
+    return{fmt:{itf:'itf',code_128:'code128',ean_13:'ean13'}[r[0].format],val:r[0].rawValue};}catch{return null}
+}
+
+/* ================= UI-Helfer ================= */
 const $=id=>document.getElementById(id);
-function show(id){for(const s of['lock','list','edit','view'])$(s).classList.toggle('hidden',s!==id)}
+function show(id){for(const s of['lock','list','edit','view'])$(s).classList.toggle('hidden',s!==id);if(id!=='view')releaseWake()}
 function daysLeft(d){if(!d)return null;return Math.ceil((new Date(d+'T23:59:59')-new Date())/864e5)}
+function setStatus(t){$('ocrStatus').textContent=t||''}
 const ICON={Personalausweis:'🪪',Reisepass:'🛂',Führerschein:'🚗',Krankenkasse:'🏥',Bankkarte:'💳',Versicherung:'📄',Mitgliedschaft:'🎫',Kundenkarte:'🛍️',Sonstiges:'🗂️'};
+const TYPECOL={Personalausweis:['#1e3a5f','#ffffff'],Reisepass:['#7f1d1d','#fde68a'],Führerschein:['#e9d5ff','#4c1d95'],Krankenkasse:['#e0f2fe','#0c4a6e'],Bankkarte:['#111827','#e5e7eb'],Versicherung:['#164e63','#ffffff'],Mitgliedschaft:['#14532d','#ffffff'],Kundenkarte:['#ffffff','#111827'],Sonstiges:['#334155','#ffffff']};
+const PAL1=['#ffed00','#ffffff','#e30613','#0b3b8c','#00a651','#f97316','#111827','#e0f2fe','#e9d5ff','#64748b'];
+const PAL2=['#002d72','#111827','#ffffff','#e30613','#0b3b8c','#14532d'];
+const colors=c=>[c.color||TYPECOL[c.type]?.[0]||'#334155',c.color2||TYPECOL[c.type]?.[1]||'#ffffff'];
+let wake=null;async function holdWake(){try{wake=await navigator.wakeLock?.request('screen')}catch{}}
+function releaseWake(){try{wake&&wake.release()}catch{}wake=null}
 
-/* ---------- Sperre ---------- */
+/* ================= Sperre ================= */
 let setupMode=false;
 async function initLock(){
-  KEY=null;freeURLs();
+  KEY=null;freeURLs();if(ocrWorker){ocrWorker.terminate();ocrWorker=null}
   const meta=await dbGet('meta');setupMode=!meta;
   $('pw').value='';$('pw2').value='';$('lockErr').textContent='';
   $('pw2').classList.toggle('hidden',!setupMode);
   $('lockTitle').textContent=setupMode?'Passwort festlegen':'Karten-Wallet';
   $('lockHint').textContent=setupMode?'Alle Karten werden mit diesem Passwort verschlüsselt und nur auf diesem Gerät gespeichert. Ohne Passwort gibt es keinen Zugriff, auch keine Wiederherstellung.':'';
   $('lockBtn').textContent=setupMode?'Einrichten':'Entsperren';
+  $('crop').classList.add('hidden');$('full').classList.add('hidden');
   show('lock');$('pw').focus();
 }
 $('lockBtn').onclick=async()=>{
@@ -175,85 +435,180 @@ $('lockBtn').onclick=async()=>{
   }catch(e){$('lockErr').textContent=typeof e==='string'?e:'Fehler: '+e;$('lockBtn').textContent=setupMode?'Einrichten':'Entsperren'}
 };
 $('pw').onkeydown=$('pw2').onkeydown=e=>{if(e.key==='Enter')$('lockBtn').click()};
-// Auto-Sperre: 60 s im Hintergrund
-let hiddenAt=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(KEY&&Date.now()-hiddenAt>60000)initLock()});
+// Auto-Sperre: 60 s im Hintergrund (nicht während Kamera/Galerie offen ist)
+let hiddenAt=0,picking=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{if(KEY&&!picking&&Date.now()-hiddenAt>60000)initLock();if(!document.hidden&&wake===null&&!$('view').classList.contains('hidden')&&curView?.barcode?.val)holdWake()}});
 $('lockNow').onclick=initLock;
 
-/* ---------- Daten ---------- */
+/* ================= Daten ================= */
 async function getIndex(){return openJSON(await dbGet('index'))}
 async function setIndex(ix){await dbSet('index',await sealJSON(ix))}
 async function getImg(key){const b=await dbGet(key);return b?open_(b):null}
+const IMGS=['f','b','l','p'];
 
-/* ---------- Liste ---------- */
+/* ================= Liste ================= */
 async function renderList(){
   freeURLs();const ix=await getIndex();const g=$('grid');g.innerHTML='';
   $('empty').classList.toggle('hidden',ix.length>0);
-  ix.sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
+  ix.sort((a,b)=>a.type.localeCompare(b.type)||(a.name||'').localeCompare(b.name||''));
   for(const c of ix){
-    const t=document.createElement('div');t.className='tile';
-    const img=await getImg('img:'+c.id+':f');
-    if(img){const i=document.createElement('img');i.src=toURL(img);t.appendChild(i)}
-    else{const p=document.createElement('div');p.className='ph';p.textContent=ICON[c.type]||'🗂️';t.appendChild(p)}
+    const[c1,c2]=colors(c);const t=document.createElement('div');t.className='tile';t.style.background=c1;t.style.color=c2;
+    const logo=await getImg('img:'+c.id+':l');
+    if(logo){const i=document.createElement('img');i.src=imgURL(logo);i.alt='';t.appendChild(i)}
+    else{const e=document.createElement('div');e.className='em';e.textContent=ICON[c.type]||'🗂️';t.appendChild(e)}
+    const tt=document.createElement('div');tt.className='t';tt.textContent=c.name||c.type;t.appendChild(tt);
+    if(c.name&&c.name!==c.type){const s=document.createElement('div');s.className='s';s.textContent=c.type;t.appendChild(s)}
     const d=daysLeft(c.exp);
     if(d!==null&&d<=60){const b=document.createElement('span');b.className='badge'+(d<0?' x':'');b.textContent=d<0?'abgelaufen':'noch '+d+' T';t.appendChild(b)}
-    const tt=document.createElement('div');tt.className='t';tt.textContent=c.name||c.type;
-    const s=document.createElement('div');s.className='s';s.textContent=c.type;tt.appendChild(s);t.appendChild(tt);
     t.onclick=()=>openView(c.id);g.appendChild(t);
   }
   show('list');
 }
 $('menuBtn').onclick=()=>$('menu').classList.toggle('hidden');
 
-/* ---------- Bearbeiten ---------- */
-let cur=null,newF=null,newB=null,isNew=false;
-async function openEdit(id){
-  freeURLs();newF=newB=null;isNew=!id;const ix=await getIndex();
-  cur=id?ix.find(c=>c.id===id):{id:crypto.randomUUID(),type:'Personalausweis',name:'',num:'',exp:'',note:''};
-  $('editTitle').textContent=id?'Karte bearbeiten':'Neue Karte';
-  $('fType').value=cur.type;$('fName').value=cur.name;$('fNum').value=cur.num;$('fExp').value=cur.exp;$('fNote').value=cur.note;
-  for(const s of['f','b']){const b=id&&await getImg('img:'+cur.id+':'+s);$(s+'Img').src=b?toURL(b):''}
-  $('delBtn').classList.toggle('hidden',!id);show('edit');
+/* ================= Bearbeiten ================= */
+let cur=null,isNew=false,pend={},autoSet=new Set();
+// pend[s]: Uint8Array = neues Bild, null = löschen, undefined = unverändert
+async function pendImg(s){if(pend[s]!==undefined)return pend[s];return isNew?null:getImg('img:'+cur.id+':'+s)}
+function fillChips(box,pal,getv,setv){box.innerHTML='';for(const col of pal){const b=document.createElement('button');b.className='chip'+(getv()===col?' on':'');b.style.background=col;b.title=col;b.onclick=()=>{setv(col);fillChips(box,pal,getv,setv)};box.appendChild(b)}
+  const ci=document.createElement('input');ci.type='color';ci.value=getv();ci.style.width='48px';ci.style.margin='0';ci.oninput=()=>{setv(ci.value);[...box.querySelectorAll('.chip')].forEach(x=>x.classList.remove('on'))};box.appendChild(ci)}
+async function refreshEditImgs(){
+  for(const s of['f','b']){const b=await pendImg(s);const im=document.querySelector(`.shot[data-side="${s}"] .pv`);if(b)im.src=imgURL(b);else im.removeAttribute('src');}
+  const l=await pendImg('l');$('logoPrev').classList.toggle('hidden',!l);if(l)$('logoPrev').src=imgURL(l);$('logoDel').classList.toggle('hidden',!l);
+  const p=await pendImg('p');$('portPrev').classList.toggle('hidden',!p);if(p)$('portPrev').src=imgURL(p);$('portDel').classList.toggle('hidden',!p);
 }
+async function openEdit(id){
+  freeURLs();pend={};autoSet.clear();isNew=!id;const ix=await getIndex();
+  cur=id?{...ix.find(c=>c.id===id)}:{id:crypto.randomUUID(),type:'Personalausweis',name:'',num:'',exp:'',note:''};
+  $('editTitle').textContent=id?'Karte bearbeiten':'Neue Karte';
+  $('fType').value=cur.type;$('fName').value=cur.name||'';$('fNum').value=cur.num||'';$('fExp').value=cur.exp||'';$('fNote').value=cur.note||'';
+  $('fIban').value=cur.iban||'';$('fHolder').value=cur.holder||'';$('fCompany').value=cur.company||'';
+  $('fBcFmt').value=cur.barcode?.fmt||'';$('fBcVal').value=cur.barcode?.val||'';$('bcErr').textContent='';
+  document.querySelectorAll('#edit input').forEach(i=>i.classList.remove('auto'));setStatus('');
+  paintChips();await refreshEditImgs();$('delBtn').classList.toggle('hidden',!id);show('edit');scrollTo(0,0);
+}
+function paintChips(){const[c1,c2]=colors(cur);
+  fillChips($('chips1'),PAL1,()=>cur.color||c1,v=>cur.color=v);
+  fillChips($('chips2'),PAL2,()=>cur.color2||c2,v=>cur.color2=v)}
+$('fType').onchange=()=>{cur.type=$('fType').value;paintChips()};
 $('addBtn').onclick=()=>openEdit(null);
-$('fBtn').onclick=()=>$('camF').click();$('bBtn').onclick=()=>$('camB').click();
-$('camF').onchange=async e=>{if(e.target.files[0]){newF=await shrink(e.target.files[0]);$('fImg').src=toURL(newF)}e.target.value=''};
-$('camB').onchange=async e=>{if(e.target.files[0]){newB=await shrink(e.target.files[0]);$('bImg').src=toURL(newB)}e.target.value=''};
+
+// Bild auswählen (Kamera oder Galerie)
+function pickImage(camera){return new Promise(res=>{const inp=camera?$('camIn'):$('galIn');picking=true;
+  inp.onchange=()=>{picking=false;const f=inp.files[0];inp.value='';res(f||null)};
+  const back=()=>{window.removeEventListener('focus',back);setTimeout(()=>{if(picking){picking=false;res(null)}},1500)};window.addEventListener('focus',back);inp.click()})}
+
+async function addPhoto(side,camera){
+  const f=await pickImage(camera);if(!f)return;
+  setStatus('Erkenne Kartenrand …');
+  const src=toCanvas(await loadBitmap(f),2400);
+  const out=await cropEditor(src,{auto:true});setStatus('');
+  const fin=out||toCanvas(src,1600);
+  pend[side]=await canvasBytes(fin.width>1600||fin.height>1600?toCanvas(fin,1600):fin);
+  await refreshEditImgs();
+  scan(side,fin);
+}
+async function recrop(side){
+  const b=await pendImg(side);if(!b)return alert('Noch kein Foto vorhanden.');
+  const src=toCanvas(await loadBitmap(b),1600);const out=await cropEditor(src,{auto:true});if(!out)return;
+  pend[side]=await canvasBytes(out);await refreshEditImgs();
+}
+function setAuto(id,val){if(!val)return false;const el=$(id);if(el.value.trim())return false;el.value=val;el.classList.add('auto');autoSet.add(id);return true}
+async function scan(side,cv){
+  if(!cv){const b=await pendImg(side);if(!b)return alert('Noch kein Foto vorhanden.');cv=toCanvas(await loadBitmap(b),1600)}
+  const found=[];
+  const bc=await readBarcode(cv);
+  if(bc&&!$('fBcVal').value.trim()){$('fBcFmt').value=bc.fmt;setAuto('fBcVal',bc.val);found.push('Barcode')}
+  try{
+    setStatus('Texterkennung startet …');
+    const w=await getOCR();const{data}=await w.recognize(cv);
+    const r=parseCardText(data.text||'',$('fType').value);
+    if(setAuto('fNum',r.num))found.push('Nummer');
+    if(setAuto('fExp',r.exp))found.push('Gültigkeit');
+    if(setAuto('fIban',r.iban))found.push('IBAN');
+  }catch(e){setStatus(typeof e==='string'?e:'Texterkennung fehlgeschlagen.');return}
+  setStatus(found.length?'Erkannt: '+found.join(', ')+'. Bitte prüfen.':'Nichts Neues erkannt. Leere Felder werden nur gefüllt, wenn etwas gefunden wird.');
+}
+document.querySelectorAll('.shot').forEach(sh=>{const s=sh.dataset.side;sh.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const a=b.dataset.act;if(a==='cam')addPhoto(s,true);else if(a==='gal')addPhoto(s,false);else if(a==='crop')recrop(s);else scan(s)})});
+document.querySelectorAll('#edit input').forEach(i=>i.addEventListener('input',()=>i.classList.remove('auto')));
+
+// Logo
+$('logoFromPhoto').onclick=async()=>{const b=await pendImg('f');if(!b)return alert('Erst ein Foto der Vorderseite aufnehmen.');
+  const src=toCanvas(await loadBitmap(b),1600);const out=await cropEditor(src,{auto:false,msg:'Ziehe die Ecken eng um das Logo.'});if(!out)return;
+  pend.l=await canvasBytes(toCanvas(out,600),'image/png');refreshEditImgs()};
+$('logoGal').onclick=async()=>{const f=await pickImage(false);if(!f)return;const src=toCanvas(await loadBitmap(f),1600);
+  const out=await cropEditor(src,{auto:false,msg:'Ziehe die Ecken eng um das Logo. „Ganzes Bild“ nimmt alles.'});if(!out)return;pend.l=await canvasBytes(toCanvas(out,600),'image/png');refreshEditImgs()};
+$('logoDel').onclick=()=>{pend.l=null;refreshEditImgs()};
+// Porträt
+async function portrait(camera){const f=await pickImage(camera);if(!f)return;const src=toCanvas(await loadBitmap(f),1600);
+  const out=await cropEditor(src,{auto:false,msg:'Ziehe die Ecken um das Gesicht (quadratisch wirkt am besten).'});if(!out)return;pend.p=await canvasBytes(toCanvas(out,600));refreshEditImgs()}
+$('portGal').onclick=()=>portrait(false);$('portCam').onclick=()=>portrait(true);$('portDel').onclick=()=>{pend.p=null;refreshEditImgs()};
+
 $('saveBtn').onclick=async()=>{
-  Object.assign(cur,{type:$('fType').value,name:$('fName').value.trim(),num:$('fNum').value.trim(),exp:$('fExp').value,note:$('fNote').value});
-  if(newF)await dbSet('img:'+cur.id+':f',await seal(newF));
-  if(newB)await dbSet('img:'+cur.id+':b',await seal(newB));
+  const fmt=$('fBcFmt').value,val=$('fBcVal').value.trim();$('bcErr').textContent='';
+  if(fmt&&val){try{barcodeSVG(fmt,val)}catch(e){$('bcErr').textContent=String(e);$('bcErr').scrollIntoView({block:'center'});return}}
+  Object.assign(cur,{type:$('fType').value,name:$('fName').value.trim(),num:$('fNum').value.trim(),exp:$('fExp').value,note:$('fNote').value,
+    iban:$('fIban').value.trim(),holder:$('fHolder').value.trim(),company:$('fCompany').value.trim(),barcode:fmt&&val?{fmt,val}:null});
+  for(const s of IMGS){if(pend[s]===undefined)continue;const k='img:'+cur.id+':'+s;if(pend[s])await dbSet(k,await seal(pend[s]));else await dbDel(k)}
   const ix=await getIndex();const i=ix.findIndex(c=>c.id===cur.id);if(i<0)ix.push(cur);else ix[i]=cur;
   await setIndex(ix);openView(cur.id);
 };
 $('delBtn').onclick=async()=>{
   if(!confirm('Diese Karte endgültig löschen?'))return;
-  await dbDel('img:'+cur.id+':f');await dbDel('img:'+cur.id+':b');
+  for(const s of IMGS)await dbDel('img:'+cur.id+':'+s);
   await setIndex((await getIndex()).filter(c=>c.id!==cur.id));renderList();
 };
 $('editBack').onclick=()=>isNew?renderList():openView(cur.id);
 
-/* ---------- Ansicht ---------- */
-let vSide='f',vImgs={};
+/* ================= Ansicht ================= */
+let curView=null,vTab='',vImgs={};
+function barcodeCard(c,logo,port){
+  const[c1,c2]=colors(c);const w=document.createElement('div');w.className='bc';
+  const fill=document.createElement('div');fill.className='fill';fill.style.background=c1;w.appendChild(fill);
+  const top=document.createElement('div');top.className='top';
+  top.innerHTML=barcodeSVG(c.barcode.fmt,c.barcode.val);
+  const dg=document.createElement('div');dg.className='digits';dg.textContent=c.barcode.val;top.appendChild(dg);
+  top.onclick=()=>fullBarcode(c);w.appendChild(top);
+  if(logo){const i=document.createElement('img');i.className='logo';i.src=logo;i.alt='';w.appendChild(i)}
+  else{const t=document.createElement('div');t.className='logoTxt';t.style.background=c2;t.style.color=c1;t.textContent=c.name||c.type;w.appendChild(t)}
+  if(port){const i=document.createElement('img');i.className='port';i.src=port;i.alt='';w.appendChild(i)}
+  const who=document.createElement('div');who.className='who';who.style.color=c2;if(!port)who.style.top='56%';
+  const n=document.createElement('div');n.className='n';n.textContent=c.holder||'';const co=document.createElement('div');co.className='c';co.textContent=c.company||'';
+  who.append(n,co);w.appendChild(who);return w;
+}
+function fullBarcode(c){const f=$('full');f.className='full white';f.innerHTML=barcodeSVG(c.barcode.fmt,c.barcode.val);
+  if(screen.orientation?.lock)f.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});else f.requestFullscreen?.().catch(()=>{})}
 async function openView(id){
-  freeURLs();const c=(await getIndex()).find(x=>x.id===id);cur=c;vSide='f';vImgs={};
-  for(const s of['f','b']){const b=await getImg('img:'+id+':'+s);if(b)vImgs[s]=toURL(b)}
+  freeURLs();const c=(await getIndex()).find(x=>x.id===id);cur=c;curView=c;vImgs={};
+  for(const s of IMGS){const b=await getImg('img:'+id+':'+s);if(b)vImgs[s]=imgURL(b)}
   $('vTitle').textContent=c.name||c.type;
+  const card=$('vCard');card.innerHTML='';
+  const tabs=[];if(c.barcode?.val)tabs.push(['card','Karte']);if(vImgs.f)tabs.push(['f','Vorderseite']);if(vImgs.b)tabs.push(['b','Rückseite']);
+  vTab=tabs[0]?.[0]||'';
+  const tb=$('vTabs');tb.innerHTML='';
+  if(tabs.length>1)for(const[k,l]of tabs){const b=document.createElement('button');b.textContent=l;b.dataset.k=k;b.onclick=()=>{vTab=k;paintView()};tb.appendChild(b)}
   const info=$('vInfo');info.innerHTML='';
-  const add=(k,v)=>{if(!v)return;const d=document.createElement('div');d.className='kv';const b=document.createElement('b');b.textContent=k;d.appendChild(b);d.appendChild(document.createTextNode(v));info.appendChild(d)};
-  add('Art',c.type);add('Nummer',c.num);
+  const add=(k,v,copy)=>{if(!v)return;const d=document.createElement('div');d.className='kv';const b=document.createElement('b');b.textContent=k;d.appendChild(b);d.appendChild(document.createTextNode(v));
+    if(copy){d.style.cursor='pointer';d.title='Tippen zum Kopieren';d.onclick=()=>navigator.clipboard.writeText(v.replace(/\s/g,'')).then(()=>{b.textContent=k+' · kopiert ✓'})}info.appendChild(d)};
+  add('Art',c.type);add('Nummer',c.num,true);add('IBAN',c.iban,true);
   if(c.exp){const d=daysLeft(c.exp);add('Gültig bis',new Date(c.exp).toLocaleDateString('de-DE')+(d<0?'  (abgelaufen)':d<=60?'  (noch '+d+' Tage)':''))}
   add('Notizen',c.note);
-  if(c.num){const b=document.createElement('button');b.textContent='Nummer kopieren';b.onclick=()=>navigator.clipboard.writeText(c.num).then(()=>b.textContent='Kopiert ✓');info.appendChild(b)}
-  paintView();show('view');
+  paintView();show('view');if(c.barcode?.val)holdWake();
 }
-function paintView(){$('vImg').src=vImgs[vSide]||'';$('vImg').classList.toggle('hidden',!vImgs[vSide]);$('vFlip').textContent=vSide==='f'?'Rückseite zeigen':'Vorderseite zeigen';$('vFlip').disabled=!vImgs.b&&!vImgs.f}
-$('vFlip').onclick=()=>{vSide=vSide==='f'?'b':'f';paintView()};
-$('vFull').onclick=()=>{if(!vImgs[vSide])return;$('fullImg').src=vImgs[vSide];$('full').classList.remove('hidden');$('full').requestFullscreen?.().catch(()=>{})};
-$('full').onclick=()=>{$('full').classList.add('hidden');if(document.fullscreenElement)document.exitFullscreen()};
-$('viewBack').onclick=renderList;$('vEdit').onclick=()=>openEdit(cur.id);
+function paintView(){
+  const c=curView;$('vCard').innerHTML='';
+  [...$('vTabs').children].forEach(b=>b.classList.toggle('on',b.dataset.k===vTab));
+  if(vTab==='card'){try{$('vCard').appendChild(barcodeCard(c,vImgs.l,vImgs.p))}catch(e){$('vCard').textContent='Barcode fehlerhaft: '+e}}
+  const img=vTab==='f'||vTab==='b'?vImgs[vTab]:null;
+  $('vImg').classList.toggle('hidden',!img);$('vFull').classList.toggle('hidden',!img);if(img)$('vImg').src=img;
+}
+$('vFull').onclick=()=>{const u=vImgs[vTab];if(!u)return;const f=$('full');f.className='full';f.innerHTML='';const i=document.createElement('img');i.src=u;f.appendChild(i);f.requestFullscreen?.().catch(()=>{})};
+$('vImg').onclick=()=>$('vFull').click();
+$('full').onclick=()=>{$('full').classList.add('hidden');$('full').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+$('viewBack').onclick=()=>{curView=null;renderList()};$('vEdit').onclick=()=>openEdit(cur.id);
 
-/* ---------- Backup (bleibt verschlüsselt) ---------- */
+/* ================= Backup (bleibt verschlüsselt) ================= */
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const ser=v=>v instanceof Uint8Array?{$b:b64(v)}:v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,ser(x)])):v;
